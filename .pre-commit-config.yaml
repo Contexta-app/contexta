@@ -1,0 +1,110 @@
+# Pre-commit hooks configuration
+# See https://pre-commit.com for more information
+# Run `pre-commit install` to install hooks
+# Run `pre-commit run --all-files` to run all hooks on all files
+
+repos:
+  # ==========================================
+  # General hooks (all file types)
+  # ==========================================
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+      - id: end-of-file-fixer
+        name: Fix end of files
+      - id: check-yaml
+        name: Check YAML syntax
+        exclude: ^frontend/
+      - id: check-json
+        name: Check JSON syntax
+      - id: check-toml
+        name: Check TOML syntax
+      - id: check-added-large-files
+        name: Check for large files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+        name: Check for merge conflicts
+      - id: mixed-line-ending
+        name: Fix mixed line endings
+        args: ['--fix=lf']
+      - id: detect-private-key
+        name: Detect private keys
+
+  # ==========================================
+  # Python hooks (backend)
+  # ==========================================
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.8
+    hooks:
+      # Linter
+      - id: ruff
+        name: Run Ruff linter
+        args: [--fix]
+        files: ^backend/
+      # Formatter
+      - id: ruff-format
+        name: Run Ruff formatter
+        files: ^backend/
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        name: Sort Python imports
+        args: ["--profile", "black"]
+        files: ^backend/
+
+  # ==========================================
+  # JavaScript/TypeScript hooks (frontend)
+  # ==========================================
+  - repo: local
+    hooks:
+      - id: eslint
+        name: Run ESLint
+        language: system
+        entry: bash -c 'cd frontend && pnpm lint'
+        files: ^frontend/.*\.[jt]sx?$
+        pass_filenames: false
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v4.0.0-alpha.8
+    hooks:
+      - id: prettier
+        name: Run Prettier
+        files: ^frontend/
+        types_or: [javascript, jsx, ts, tsx, json, css, scss, markdown]
+        args: [--write]
+
+  # ==========================================
+  # Git commit message linting
+  # ==========================================
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.2.1
+    hooks:
+      - id: commitizen
+        name: Check commit message format
+        stages: [commit-msg]
+
+# ==========================================
+# Configuration for specific tools
+# ==========================================
+default_language_version:
+  python: python3.12
+  node: system
+
+default_stages: [pre-commit]
+
+# Exclude patterns
+exclude: |
+  (?x)^(
+      .*\.egg-info/.*|
+      .*/__pycache__/.*|
+      .*/node_modules/.*|
+      .*/.next/.*|
+      .*/venv/.*|
+      .*/.venv/.*|
+      .*/dist/.*|
+      .*/build/.*
+  )$

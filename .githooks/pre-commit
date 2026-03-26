@@ -1,0 +1,3 @@
+#!/bin/sh
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+"${REPO_ROOT}/backend/venv/bin/pre-commit" run --hook-stage pre-commit
